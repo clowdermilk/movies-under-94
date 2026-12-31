@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Movies under 94 minutes</title>
+<meta name="claude:search" content="A movie picker styled as a small red-curtained cinema. It holds 48 films under 94 minutes in two batches, three per genre, including psychological thriller and dark romance; one batch is only films from 1990 on. It has illustrated posters, runtimes, IMDb and Rotten Tomatoes scores. Switch batches, set how many minutes you have, watch a trailer in a popup, or let it pick a film and see when it would finish. Also a short movie list or watchlist.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{--red:#c9102f;--deep:#4b0616;--pink:#ffd3d9;--corn:#ffe256;--ink:#33030e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--deep);color:#fff;color-scheme:light;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;text-wrap:balance}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--corn);outline-offset:3px}
+svg{display:block;width:100%}
+
+header{position:relative;background:var(--red);padding:clamp(24px,4vw,44px) 16px 0;overflow:hidden;
+ background-image:repeating-linear-gradient(90deg,#0000 0 26px,#8d0a2166 44px,#0000 62px,#ff5a6b33 74px,#0000 88px)}
+h1{font-size:clamp(32px,5.6vw,52px);text-align:center}
+.intro{text-align:center;max-width:52ch;margin:10px auto 22px;font-size:17px}
+.screen{position:relative;z-index:1;max-width:860px;margin:auto;background:#fff6f3;color:var(--ink);border:10px solid var(--ink);display:grid;grid-template-columns:minmax(0,230px) minmax(0,1fr);gap:clamp(16px,3vw,32px);padding:clamp(14px,2.4vw,26px);align-items:center;min-height:330px}
+.screen h2{font-size:clamp(26px,4.2vw,42px)}
+.screen p{margin-top:8px;font-size:17px}
+.screen .end{font-weight:800}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+button{font:800 16px Figtree,system-ui,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--red);color:#fff;cursor:pointer}
+button:hover{background:#a00c25}
+.act a{font-weight:600;padding:10px 4px}
+.sw{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 20px}
+.sw button{background:var(--ink);color:#fff}.sw button:hover{background:#5a1020}
+.sw button[aria-pressed=true]{background:var(--corn);color:var(--ink)}
+.seats{position:relative;margin:14px -16px 0;height:clamp(60px,9vw,110px)}
+.seats svg{height:100%}
+
+.tools{position:sticky;top:0;z-index:3;background:var(--corn);color:var(--ink);padding:10px 16px}
+.tools>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:4px 28px;align-items:center}
+label{display:flex;flex:1 1 300px;gap:12px;align-items:center;font-weight:800;white-space:nowrap}
+input{flex:1;height:44px;width:60px;accent-color:var(--red);cursor:pointer}
+nav{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;font-weight:600;padding:10px 0;text-decoration:none}
+nav a:hover{text-decoration:underline}
+
+section{padding:clamp(34px,5vw,64px) max(16px,4vw);scroll-margin-top:60px}
+section:nth-of-type(3n+1){background:var(--pink);color:var(--ink)}
+section:nth-of-type(3n+2){background:var(--red)}
+section:nth-of-type(3n){background:var(--deep)}
+section>div{max-width:1160px;margin:auto}
+section h2{font-size:clamp(30px,4.6vw,46px)}
+section h2+p{font-size:17px;margin:8px 0 26px;max-width:60ch}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+article{transition:opacity .2s}
+article.no{opacity:.28}
+.art{position:relative;box-shadow:0 10px 0 #0003}
+.tix{position:absolute;right:-8px;bottom:14px;background:var(--corn);color:var(--ink);font-weight:800;padding:5px 14px 5px 18px;
+ -webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 98%,#000);mask:radial-gradient(circle 6px at 0 50%,#0000 98%,#000)}
+h3{font-size:clamp(19px,2.2vw,25px);margin-top:24px}
+.yr{font-weight:600;margin-top:4px}
+article p.why{margin-top:8px}
+.sc{display:flex;flex-wrap:wrap;gap:4px 24px;margin:12px 0 0}
+.sc div{display:flex;flex-direction:column-reverse}
+.sc dt{font-size:14px}.sc dd{margin:0;font-size:26px}
+.tr{background:var(--corn);color:var(--ink)}.tr:hover{background:#ffd21f}
+dialog{width:75vw;height:75vh;max-width:none;max-height:none;margin:auto;padding:0;border:8px solid var(--ink);background:#000;color:#fff;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#33030ed9}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--ink)}
+.bar h2{font-size:clamp(16px,2.2vw,24px)}.bar button{flex:none;padding:0 16px}
+#vid{flex:1;display:grid;min-height:0}
+#vid iframe{width:100%;height:100%;border:0}
+.out{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,48px);padding:16px;background:var(--red);overflow:auto}
+.out svg{width:auto;height:min(46vh,380px);flex:none}
+.out p{max-width:34ch;margin-bottom:16px;font-size:17px}
+.out a{display:inline-block;background:var(--corn);color:var(--ink);font-weight:800;padding:13px 22px;border-radius:24px;text-decoration:none}
+footer{background:var(--ink);padding:36px max(16px,4vw)}
+footer p{max-width:75ch;margin:0 auto 10px;font-size:15px}
+@media(max-width:640px){
+ .out{flex-direction:column;justify-content:safe center}.out svg{height:30vh}
+ .screen{grid-template-columns:minmax(0,112px) minmax(0,1fr);align-items:start;min-height:0;border-width:7px}
+ .row{grid-template-columns:minmax(0,1fr);gap:30px}
+ article{display:grid;grid-template-columns:minmax(0,124px) minmax(0,1fr);gap:20px;align-items:start}
+ h3{margin-top:0}
+ .tools>div{flex-flow:column nowrap;align-items:stretch}label{flex:none}
+ section{scroll-margin-top:112px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}article{transition:none}}
+</style></head><body>
+<header>
+ <h1>Movies under 94 minutes</h1>
+ <p class="intro">Two batches of short films, three in each genre. Set how long you have, or let the projector choose.</p>
+ <div class="sw" role="group" aria-label="Batch"><button type="button" data-b="new" aria-pressed="true">New batch: 1990 and later</button><button type="button" data-b="first" aria-pressed="false">First batch</button></div>
+ <div class="screen" id="screen" aria-live="polite"></div>
+ <div class="seats" aria-hidden="true"><svg viewBox="0 0 1200 110" preserveAspectRatio="xMidYMax slice" id="seats"></svg></div>
+</header>
+<div class="tools"><div>
+ <label for="mins"><span id="have"></span><input id="mins" type="range" min="76" max="93" value="93"></label>
+ <nav id="nav" aria-label="Genres"></nav>
+</div></div>
+<main id="main"></main>
+<footer>
+ <p>Scores were looked up on December 30, 2026. They come from web search results, some of them older page snapshots, so live numbers may differ slightly. Where sources disagreed on an IMDb score, the more recent or lower one is shown.</p>
+ <p>The Evil Dead is listed at both 85% and 95% on Rotten Tomatoes; 85% is used here. The 91% for Safety Not Guaranteed comes from a listing that did not say whether it was the critics' score. Runtimes vary by a few minutes between cuts and listings: Mad Max is listed at up to 93 and Hush at up to 87.</p>
+ <p>Posters are original drawings made for this page, not the films' official artwork.</p>
+</footer>
+<dialog id="tv" aria-labelledby="tvt"><div class="bar"><h2 id="tvt"></h2><button type="button" id="shut">Close</button></div><div id="vid"></div></dialog>
+<script>
+{
+const P=(bg,s)=>`<svg viewBox="0 0 200 260" aria-hidden="true"><path fill="${bg}" d="M0 0h200v260H0z"/>${s}</svg>`;
+const line=(d,c,w,x='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const f=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const o=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const pine=(x,y,s,c)=>f(`M${x} ${y-s*2}l${s*.55} ${s}h-${s*.2}l${s*.45} ${s}h-${s*1.6}l${s*.45} -${s}h-${s*.2}z`,c);
+
+const art={
+lola:P('#ffc93c',f('M0 260L70 0h20L60 260z','#f59b23')+f('M85 260L98 0h12l15 260z','#f59b23')+f('M145 260L120 0h20l70 260z','#f59b23')
+ +line('M104 112L92 160','#7fc4b5',28)+line('M94 164l32 18l-8 40','#2f5d50',15)+line('M88 164l-20 32l-36 4','#3f7a69',15)+line('M118 224h16M30 200l-6 14','#222',11)
+ +line('M108 116l26 22l22 -16','#ffd9c2',10)+line('M98 116l-30 12l-8 26','#ffd9c2',10)+o(114,82,17,'#ffd9c2')+f('M126 66C108 48 84 58 60 52c8 8 4 10-10 12c12 4 12 10 0 18c16-2 18 4 12 14c18-8 32 0 42-4c-2-12 8-18 22-26z','#e0231c')),
+max:P('#f28b30',o(100,112,52,'#ffd873')+f('M0 138l40-14 34 10 40-16 50 14 36-8v136H0z','#a8411b')+f('M94 134h12l74 126H20z','#3b2a2a')+f('M98 140h4l3 24h-10zM95 176h10l6 34H89zM86 226h28l5 34H81z','#ffd873')
+ +f('M52 232l10-30 14-20h48l14 20 10 30v14H52z','#16181d')+f('M72 200l9-14h38l9 14z','#7fa3ad')+f('M86 176h28v16H86z','#30343d')+o(68,218,7,'#ffeeb0')+o(132,218,7,'#ffeeb0')+f('M58 244h18v14H58zM124 244h18v14h-18z','#000')),
+crank:P('#d7f03a',f('M100 214C10 150 18 70 66 66c20-2 30 12 34 24c4-12 14-26 34-24c48 4 56 84-34 148z','#e5173a')+f('M100 214C10 150 18 70 66 66c-26 26-20 96 34 148z','#a90d29')
+ +line('M0 140h52l12-34 18 68 18-96 16 82 10-20h74','#111',8)),
+shadows:P('#3d2466',o(148,58,34,'#f3e6b3')+f('M30 58q12-12 20 0q8-12 20 0q-10 0-20 14q-10-14-20-14zM88 30q8-8 13 0q5-8 13 0q-7 0-13 9q-6-9-13-9z','#160a2b')
+ +f('M20 156C50 110 84 118 100 130C116 118 150 110 180 156C150 226 50 226 20 156z','#d81e4a')+f('M38 156C70 140 130 140 162 156C140 200 60 200 38 156z','#2a0612')+f('M52 151C80 142 120 142 148 151v8H52z','#fff')+f('M66 156h16l-8 30zM118 156h16l-8 30z','#fff')
+ +line('M196 232L84 172','#4fd0c0',9)+f('M72 156l28 15-5 10-28-15z','#fff')),
+air:P('#53b7e8',f('M0 210q30-26 60-6q30-30 66-4q34-20 74 6v54H0z','#fff')+line('M-6 178C60 190 130 176 128 120C126 78 70 82 74 122C78 158 130 140 150 96','#fff',9)
+ +`<g transform="rotate(-52 152 78)">${f('M104 70h72q24 2 26 9q-2 9-26 9h-72q-10-9 0-18z','#fff')+f('M140 82L118 124h14l32-42z','#d8263c')+f('M144 72L128 42h12l24 30z','#b01a2f')+f('M106 72L94 48h12l16 24z','#d8263c')+line('M130 77h44','#24507a',4,'stroke-dasharray="1 8"')}</g>`+o(40,46,16,'#ffe256')),
+grail:P('#6fa86b',f('M0 176q60-30 110-8t90-10v102H0z','#467a48')+[0,30,60,90,120,150,180,210,240,270,300,330].map(a=>`<path transform="rotate(${a} 100 98)" d="M94 -20h12l-6 100z" fill="#f7e08a"/>`).join('')
+ +f('M58 58h84c0 48-16 62-34 68v30l24 14H68l24-14v-30C74 120 58 106 58 58z','#e6a519')+f('M58 58h30c0 40 4 56 12 68h-8C74 120 58 106 58 58z','#ffd04a')+f('M58 58h84v9H58z','#b97a0c')
+ +o(60,218,28,'#5b3519')+o(60,216,20,'#fff')+o(142,222,28,'#5b3519')+o(142,220,20,'#fff')),
+locke:P('#152238',f('M0 96h200v164H0z','#0c1524')+f('M96 96h8l120 164H-24z','#22304a')+[[60,112,5],[44,126,7],[22,146,10],[82,103,3]].map(([x,y,r])=>o(x,y,r,'#fff2b8')).join('')+[[140,112,5],[156,126,7],[178,146,10],[118,103,3]].map(([x,y,r])=>o(x,y,r,'#ff4a3d')).join('')
+ +f('M52 22h96v34H52z','#060a12')+f('M58 28h84v22H58z','#34486a')+f('M78 34q8-6 16 0v6H78zM106 34q8-6 16 0v6h-16z','#d7a27e')
+ +f('M0 204q100-34 200 0v56H0z','#05080f')+`<circle cx="100" cy="258" r="58" fill="none" stroke="#3b465a" stroke-width="13"/>`+f('M84 232h32v30H84z','#3b465a')+f('M146 190h38v24h-38z','#4fd08c')),
+phone:P('#b9c4c9',f('M0 0h52v190H0zM150 0h50v190h-50z','#8b999f')+f('M10 20h12v18H10zM30 20h12v18H30zM10 56h12v18H10zM30 56h12v18H30zM162 20h12v18h-12zM182 20h12v18h-12zM162 56h12v18h-12zM182 56h12v18h-12z','#e7edf0')+f('M0 190h200v70H0z','#5b666b')
+ +f('M52 48h96v188H52z','#1d3f6e')+f('M52 48h96v24H52z','#f2f5f6')+f('M62 80h76v146H62z','#cfe6ee')+f('M84 226v-52q0-24 18-24t20 24v52z','#23262b')+o(102,132,15,'#e3b08c')+line('M118 126v18','#111',7)+f('M97 154h10l-5 26z','#fff')
+ +line('M200 6L104 186','#ff1f3c',2.5)+o(103,188,6,'#ff1f3c')),
+guilty:P('#0f3b4a',f('M0 0h200v92L0 170z','#155266')+line('M46 142C40 40 160 40 154 142','#f2efe6',13)+f('M32 128h30v56H46q-14 0-14-14zM138 128h30v42q0 14-14 14h-16z','#e23b2e')+line('M152 186q-4 32-40 32','#f2efe6',7)+f('M84 208h34v20H84z','#e23b2e')
+ +line('M74 150v14M87 138v38M100 126v62M113 140v34M126 150v14','#8fd3dd',6)),
+creep:P('#7d8f69',f('M0 0h62v260H0zM138 0h62v260h-62z','#5c6b4b')+f('M62 0h76v260H62z','#1e2419')
+ +f('M56 96L58 46 88 74h24l30-28 2 50 8 36-28 40-24 30-24-30-28-40z','#8a7d70')+f('M76 124l24 14 24-14-8 48-16 22-16-22z','#e5dccb')+f('M74 108l18 9-14 6zM126 108l-18 9 14 6z','#ffe256')+f('M90 180h20l-10 14z','#111')
+ +line('M16 46V20h26M184 46V20h-26M16 214v26h26M184 214v26h-26','#fff',4)+o(26,62,6,'#ff2a2a')),
+evil:P('#7c1420',o(104,84,56,'#f6d9a8')+pine(24,216,58,'#3c0810')+pine(178,216,64,'#3c0810')+pine(64,216,40,'#560c17')+f('M0 206h200v54H0z','#1d0408')+f('M62 154l44-34 46 34v58H62z','#1d0408')+f('M130 118h11v24h-11z','#1d0408')+f('M76 164h18v18H76z','#ffd046')+f('M106 164h22v48h-22z','#ffd046')
+ +line('M28 260c4-20-4-28 2-40M28 236l-10-16M30 234l10-20M172 260l-2-30M170 236l-14-12M170 232l12-18','#e7c6a0',5)),
+quiet:P('#d9b98b',f('M0 0h200v80H0z','#8c6a47')+f('M0 80h200v14H0z','#f0d8ae')+f('M0 94h200v64H0z','#a37d55')+f('M0 158h200v16H0z','#f6e2bd')+f('M0 174h200v86H0z','#7d5a3a')
+ +f('M97 158l3-52 3 52z','#30343a')+f('M96 122h8v36h-8z','#3f444b')+f('M100 98l4 26h-8z','#5d646d')
+ +f('M124 40c30-18 50 8 42 34c-4 16-18 12-24 30c-10 14-30 6-26-8z','#edbd98')+f('M126 52c10-20 34-10 30 8c-3 10-14 12-20 24c-4-8 8-14 6-22c-4-6-8 2-16-10z','#c98e6a')+line('M24 210h152','#5e4128',3)+line('M24 236h100','#5e4128',3)),
+sunset:P('#ff9d6c',f('M0 0h200v70H0z','#ff7e6b')+o(130,116,34,'#fff0b0')+f('M0 128h30V96h16v32h20v-16h22v16h112v26H0z','#a64d6c')+f('M0 150h200v110H0z','#e8697a')+line('M106 170h48M98 186h62M112 202h36','#fff0b0',5)
+ +f('M0 140h200v16h-14q-26 0-32 34h-14q-8-34-40-34t-40 34H46q-6-34-46-34z','#5f2747')+line('M0 132h200','#5f2747',4)
+ +o(74,92,8,'#33122c')+f('M66 102h16l3 38H63z','#33122c')+o(98,96,8,'#33122c')+f('M91 106h14l5 34H88z','#33122c')),
+once:P('#2f6f73',f('M0 0h200v196H0z','#a8553a')+[...Array(8)].map((_,i)=>line(`M0 ${24*i+4}h200`,'#8b4230',3)+line(`M${i%2?30:0} ${24*i+4}v24M${i%2?90:60} ${24*i+4}v24M${i%2?150:120} ${24*i+4}v24`,'#8b4230',3)).join('')+f('M0 196h200v64H0z','#4b5a5c')
+ +`<g transform="rotate(14 100 150)">${f('M93 18h14v110H93z','#4a2a17')+f('M88 4h24v26H88z','#2c170b')+f('M100 104c30 0 34 22 28 38c-3 10 14 16 14 40c0 32-26 40-42 40s-42-8-42-40c0-24 17-30 14-40c-6-16-2-38 28-38z','#f0b451')+f('M100 104c30 0 34 22 28 38c-3 10 14 16 14 40c0 32-26 40-42 40c50-30 14-70 14-90z','#d08e2f')+o(100,154,16,'#2c170b')+f('M82 194h36v8H82z','#2c170b')+line('M96 20v176M100 20v176M104 20v176','#fff6',1)}</g>`),
+palm:P('#ffb4a2',o(150,52,26,'#fff3b0')+f('M0 110l50-34 40 26 50-36 60 40v40H0z','#d9708a')+f('M0 132h200v128H0z','#25b9c4')+f('M0 132h200v12H0z','#fff')+line('M10 172q14-8 28 0t28 0M120 236q14-8 28 0t28 0','#9be8ea',4)
+ +line('M44 140Q34 90 48 50','#6b3a35',8)+f('M48 50Q20 24 2 52Q26 40 48 50Q26 48 18 80Q34 56 48 50Q60 60 62 86Q70 56 48 50Q74 42 88 62Q78 26 48 50Q48 24 26 20Q40 32 48 50z','#1f7a5c')
+ +`<g transform="rotate(-10 84 196)">${f('M44 184h80v26H44z','#ffe256')+o(58,197,9,'#6b3a35')+f('M66 191h48v12H66z','#e84c3d')}</g><g transform="rotate(8 146 200)">${f('M106 206h80v26h-80z','#ff5d8f')+o(120,219,9,'#3a2030')+f('M128 213h48v12h-48z','#fff')}</g>`),
+trip:P('#c9a35a',f('M0 0h200v150H0z','#e4c88a')+f('M20 150V60h18V30h14v30h16v90zM80 150V84h26V20h10v64h22v66zM146 150V48h34v102z','#b48a48')+f('M0 206l200-34v88H0z','#6d4a2a')
+ +`<g transform="rotate(-9 100 180)"><g fill="none" stroke="#2b1c12" stroke-width="5"><circle cx="56" cy="184" r="32"/><circle cx="148" cy="184" r="32"/></g>`+line('M56 184l26-46h48l18 46M82 138l16 46h-42M98 184l32-46M130 138l-4-16h16','#b3261e',5)+line('M74 132h18','#2b1c12',7)+`</g>`
+ +line('M84 128q6-34 32-32l22 26M86 128l14 30-4 26','#2b1c12',11)+o(128,84,12,'#e8b48c')+f('M114 82q4-16 24-12l10 6-14 4z','#b3261e')),
+totoro:P('#2d6a5d',f('M0 0h70v260H0z','#1f4d44')+o(150,40,50,'#3c8572')+o(190,90,44,'#357867')+o(20,40,54,'#17403a')+f('M0 222h200v38H0z','#6d5a3c')
+ +line('M20 20l-8 26M60 60l-8 26M176 130l-8 26M184 20l-8 26M30 130l-8 26M150 180l-8 26M90 20l-8 26M126 50l-8 26','#bfe3da',3)
+ +line('M104 84v104q0 14-12 12','#3a2514',5)+f('M44 124C46 66 162 66 164 124q-12-10-24 0q-12-10-24 0q-12-10-24 0q-12-10-24 0q-12-10-24 0z','#e5433a')+f('M44 124C46 88 70 80 100 80q-24 14-32 44q-12-10-24 0z','#b72c27')
+ +f('M100 168q-14 0-16 22l-4 24h34l-4-24q-2-22-10-22z','#ffe256')+o(98,160,12,'#ffe256')+o(101,162,7,'#f2c7a2')+f('M84 214h11v14H84zM100 214h11v14h-11z','#e5433a')+line('M170 224v-70','#8d8877',5)+o(170,146,16,'#f2efe0')+o(170,146,9,'#e5433a')),
+flow:P('#8fd6d2',f('M0 0h200v90H0z','#f7e6b8')+f('M20 130l24-80 14 30 12-20 24 70zM130 130l20-60 14 20 20 40z','#73b3ad')+f('M0 126h200v134H0z','#2c8f9b')+line('M10 148h40M150 150h40M20 236h54M120 244h60','#8fd6d2',4)
+ +line('M132 180V74','#6a3d22',6)+f('M126 78q-52 20-54 78h54z','#fff4dc')+f('M24 178q76 20 152 0q-10 42-36 46H60q-26-4-36-46z','#7c4526')+f('M24 178q76 20 152 0l-3 12q-73 18-146 0z','#a2633a')
+ +f('M42 182q-4-30 12-38l-2-20 10 8h8l10-8v20q4 6 0 14q8 12 8 28z','#23262e')+line('M84 184q20-4 14-26','#23262e',7)+o(60,142,3,'#ffe256')+o(72,142,3,'#ffe256')),
+rope:P('#5a6f7d',f('M20 0h160v132H20z','#f0a878')+f('M20 132V80h20V50h22v40h20V30h20v64h24V60h20v40h18V74h16v58z','#8a5060')+f('M94 0h12v132H94zM20 0h8v132h-8zM172 0h8v132h-8z','#3b4a55')+f('M0 160h200v100H0z','#38454f')
+ +f('M28 166h144v66H28z','#6e3f22')+f('M22 152h156v18H22z','#8d552f')+f('M92 168h16v18H92z','#e6b93e')+line('M56 152v-32M144 152v-32','#e8e3d2',8)+f('M56 98q9 12 0 20q-9-8 0-20zM144 98q9 12 0 20q-9-8 0-20z','#ffe256')
+ +line('M118 170q10 20-4 34t8 34q20 8 34-4','#e9d3a1',7)+line('M118 170q10 20-4 34t8 34q20 8 34-4','#b3945a',7,'stroke-dasharray="1 11"')),
+noon:P('#e9e2d2',f('M0 206h200v54H0z','#b9ad94')+f('M0 206V146h34v-16h30v76zM138 206v-66h28v-18h34v84z','#8f836c')+o(100,98,70,'#2c2a27')+o(100,98,60,'#fff')+[...Array(12)].map((_,i)=>`<path transform="rotate(${i*30} 100 98)" d="M100 44v${i%3?7:13}" stroke="#2c2a27" stroke-width="5"/>`).join('')
+ +line('M100 98V66','#2c2a27',9)+line('M100 98V50','#c9102f',4)+o(100,98,6,'#2c2a27')
+ +f('M100 178q-7 0-8 9l-16 2q8 7 14 7l-6 24 5 26h8l3-22 3 22h8l5-26-6-24q8 0 14-7l-16-2q-1-9-8-9z','#1c1a18')+f('M116 260l70-14-60 14z','#8f836c')),
+paths:P('#aeb4a4',f('M0 0h200v104H0z','#d8d6c2')+o(100,92,26,'#fff8dc')+line('M66 104V62M100 104V56M134 104V62','#4d4a3c',6)+f('M0 104h200v156H0z','#757260')+f('M88 104h24l46 156H42z','#c9bfa0')+f('M0 90l86 14-46 156H0zM200 90l-86 14 46 156h40z','#54513f')
+ +line('M12 100v150M34 104v110M54 106v64M188 100v150M166 104v110M146 106v64','#393626',5)+line('M0 140l70 14M0 190l54 8M200 140l-70 14M200 190l-54 8','#393626',4)
+ +f('M100 156q-20 0-22 20h44q-2-20-22-20z','#34507a')+f('M72 176h56v6H72z','#24395a')+f('M84 182h32v12q-16 14-32 0z','#d9a882')+f('M70 260q0-58 30-58t30 58z','#34507a')+line('M84 208l34 52','#6b4a2c',6))};
+
+
+Object.assign(art,{
+grav:P('#10142b',[[20,30],[60,18],[160,28],[184,74],[30,90],[120,14],[176,120],[14,140]].map(([x,y])=>o(x,y,1.8,'#fff')).join('')+o(100,330,150,'#2f7fc4')+f('M10 214q40-26 80-22l-14 26-40 10-10 30H0zM120 188q40 8 62 30l-30 10-20 32-20-30z','#5fae72')+line('M0 200q100-46 200 0','#9ad4f5',4)
+ +line('M96 128C60 150 40 60 0 84','#f0efe8',4)+f('M78 82h44v52H78z','#c9ccd4')+o(100,74,24,'#fff')+f('M84 70q16-14 32 0v12q-16 12-32 0z','#e5a13a')+line('M84 100L58 84M116 100l28-10M90 134l-12 30M110 134l18 26','#fff',14)+f('M88 100h24v14H88z','#c9102f')),
+nob:P('#27304f',f('M0 200h200v60H0z','#161b30')+f('M0 0h40v200H0zM160 30h40v170h-40z','#1d2540')+f('M8 20h10v14H8zM24 50h10v14H24zM172 50h10v14h-10zM182 90h10v14h-10z','#ffe08a')
+ +f('M22 92q0-14 14-14h128q14 0 14 14v112H22z','#e9e4d6')+f('M22 160h156v16H22z','#c9102f')+f('M32 92h30v44H32zM68 92h30v44H68zM104 92h30v44h-30zM140 92h30v44h-30z','#ffd257')+line('M119 114l-14-20M119 114l14-18M119 114l-15 14M119 114l14 20M119 114v-22','#27304f',2.5)+o(119,114,5,'#27304f')
+ +o(83,112,9,'#27304f')+f('M70 136q0-16 13-16t13 16z','#27304f')+o(56,206,17,'#0b0e1a')+o(144,206,17,'#0b0e1a')+o(56,206,7,'#8b90a3')+o(144,206,7,'#8b90a3')),
+b13:P('#f06a4b',o(150,60,30,'#ffd08a')+f('M0 90h62v170H0z','#5b2338')+f('M138 126h62v134h-62z','#5b2338')+[0,1,2,3,4,5].map(i=>f(`M10 ${104+i*24}h12v12H10zM34 ${104+i*24}h12v12H34z`,'#a4484c')+f(`M150 ${142+i*24}h12v12h-12zM176 ${142+i*24}h12v12h-12z`,'#a4484c')).join('')+f('M62 200h76v60H62z','#7c3040')
+ +line('M96 62l-10 32','#22101a',17)+line('M86 94l-28-4-14 14M88 96l24 12 22-6M98 60l26-8 16-14M94 62L70 52 54 62','#22101a',9)+o(106,42,11,'#22101a')),
+zom:P('#a9c04b',f('M0 0h200v110H0z','#dfe08a')+f('M20 110V60h30v50zM140 110V44h34v66z','#8d9a3e')+f('M0 206q50-22 100-8t100-6v68H0z','#4a3420')
+ +f('M76 220V136q-18-14-14-32l16 12h44l16-12q4 18-14 32v84z','#6f8f6a')+line('M70 108V82M84 104V72M100 104V70M116 104V74M130 108V84','#6f8f6a',11)+line('M88 160l20 8M90 182l22-6','#8a2f2f',5)
+ +`<g transform="rotate(-8 100 74)">${f('M54 58q0-14 14-14h64q14 0 14 14v14q0 14-14 14H68q-14 0-14-14z','#f7c64a')+f('M54 58q0-14 14-14h64q14 0 14 14z','#ffdf83')+o(74,80,4,'#fff')+o(100,80,4,'#fff')+o(126,80,4,'#fff')}</g>`+line('M84 92v-12M116 92v-10','#6f8f6a',11)),
+off:P('#c8d0cc',f('M0 170h200v90H0z','#8f9a96')+f('M0 0h200v24H0z','#aeb8b4')+f('M20 60h70v84H20z','#f4f3ea')+line('M32 78h46M32 92h40M32 106h46M32 120h26','#a9b0ac',4)
+ +f('M24 214h150q10 0 10 12v6H24z','#8d0a21')+f('M30 178q0-14 14-16l116-22q22-2 24 18v14L44 192H30z','#e0213c')+f('M30 178q0-14 14-16l116-22q12 0 18 6L44 172q-10 2-14 6z','#ff6472')+f('M150 190h34v26h-34z','#a90d29')+f('M36 192h96v8H36z','#dfe3e4')),
+pop:P('#ff4fa0',[...Array(10)].map((_,i)=>`<path transform="rotate(${i*36} 100 110)" d="M88-90h24L100 110z" fill="#ff7dbb"/>`).join('')+f('M100 22l24 52 56 6-42 38 12 56-50-30-50 30 12-56-42-38 56-6z','#ffe256')
+ +`<g transform="rotate(24 100 140)">${f('M86 132h28l-6 96H92z','#2a1238')+o(100,112,27,'#d9dce6')+f('M73 106h54v12H73z','#2a1238')+line('M86 92l28 6M84 102l32-10','#9aa0b4',2.5)}</g>`),
+red:P('#e9e6e1',f('M0 0h200v40H0z','#d4cfc8')+f('M44 88q0-54 56-54t56 54v74q0 54-56 54t-56-54z','#bdb7ae')+f('M56 90q0-44 44-44t44 44v70q0 44-44 44t-44-44z','#8e1022')+f('M56 128q44-44 88 0q-44 44-88 0z','#fff')+o(100,128,20,'#e0213c')+o(100,128,9,'#1c060b')+o(107,121,4,'#fff')+line('M62 128l14-4M138 128l-14 4M70 136l10-2','#e0213c',2.5)+f('M0 236h200v24H0z','#b3ada4')),
+blu:P('#9db7ad',f('M0 170h200v90H0z','#6f6a4c')+f('M0 170l30-50 30 40 40-60 40 60 30-36 30 46z','#5b7d74')+f('M18 176l24-6 22-34h72l26 34 22 8v38H18z','#2e6fa8')+f('M18 200h166v16H18z','#1f4f7c')+f('M72 144h26v26H54zM106 144h26l20 26h-46z','#cfe0dd')+f('M122 176q24-6 40 6l-10 14-26-4zM24 184l20-4 6 14-24 4z','#a8572c')
+ +o(56,216,19,'#1b1b1b')+o(146,216,19,'#1b1b1b')+o(56,216,8,'#9a9a8a')+o(146,216,8,'#9a9a8a')+[[82,188],[98,182],[110,196]].map(([x,y])=>o(x,y,4,'#0d1c2b')).join('')+line('M124 150l-6 10 8 6','#7a9290',2)),
+kimi:P('#5c3fa3',f('M30 24h140v116H30z','#f5a65b')+f('M30 140V104h22V78h24v36h26V64h24v50h20V88h24v52z','#8a4a78')+f('M96 24h8v116h-8zM22 16h156v8H22zM22 140h156v10H22z','#e9e0f5')+f('M0 206h200v54H0z','#3a2470')
+ +f('M64 176q0-10 36-10t36 10l6 46q0 12-42 12t-42-12z','#ecebf2')+f('M100 166q36 0 36 10l6 46q0 12-42 12z','#c6c3d6')+`<ellipse cx="100" cy="176" rx="36" ry="9" fill="#ff5fa0"/><ellipse cx="100" cy="176" rx="24" ry="5" fill="#3a2470"/>`+line('M48 178q-8 18 0 36M152 178q8 18 0 36','#ff9ac4',4)),
+blair:P('#1c2420',f('M100 260L20 0h160z','#4d5a45')+o(100,96,66,'#7d8a63')+[[14,20],[44,12],[160,14],[186,22]].map(([x,w])=>f(`M${x-w/2} 0h${w}l4 260h-${w+8}z`,'#0c110e')).join('')+line('M44 60L70 34M160 80l-22-26M160 140l-20-14','#0c110e',6)+line('M100 0v52','#c9b98d',2)
+ +line('M100 52v80M66 78l68 8M100 130l-30 56M100 130l30 56M84 64l34 34','#e0cf9f',7)+line('M94 78l12 8M94 86l12-8M94 126l12 8M94 134l12-8','#6d5c38',3)),
+rec:P('#0b2a14',o(100,130,104,'#1f6a35')+o(100,130,76,'#3da457')+f('M62 60h76v150H62z','#0b2a14')+f('M62 60l46 14v150l-46-14z','#8be39a')+f('M70 76l30 9v42l-30-9zM70 132l30 9v50l-30-9z','#5cc171')+o(101,146,4,'#0b2a14')+o(118,110,4,'#eaffea')+o(130,110,4,'#eaffea')
+ +line('M112 150l-8 2M112 158l-9 2M112 166l-8 2','#c9f5cf',5)+o(26,30,7,'#ff2a2a')+line('M42 30h30M150 236h30M150 226h18','#c9f5cf',4)),
+hush:P('#6d4b3a',f('M26 34h148v150H26z','#14203a')+f('M26 184V130l30-40 22 50 34-70 26 60 36-40v94z','#0b1426')+o(146,62,14,'#f1ead2')+f('M64 184q2-46 38-46t38 46z','#05080f')+f('M76 108q0-32 26-32t26 32q0 40-26 40t-26-40z','#f3efe4')+f('M84 104q8-6 14 2-8 6-14-2zM106 106q6-8 14-2-6 8-14 2z','#0b0d14')+line('M92 130q10 4 20 0','#a79f8d',3)
+ +f('M96 34h8v40h-8zM26 184h148v14H26zM14 22h172v12H14z','#e8d9c4')+f('M0 214h200v46H0z','#4a3025')+f('M126 200h30v40h-30z','#22262f')+f('M130 205h22v26h-22z','#8fd3dd')),
+rye:P('#ff8fb1',f('M0 0h200v84H0z','#ffd84a')+f('M0 60h200v104H0z','#3fb7a5')+[0,1,2,3,4,5,6,7].map(i=>f(`M${i*25} 60h25v30q-12 14-25 0z`,i%2?'#fff':'#e8432e')).join('')+f('M14 118h74v46H14zM116 118h70v46h-70z','#7b4a8d')+[24,42,60,78,126,144,162,178].map((x,i)=>o(x,118,9,i%2?'#ff9d2e':'#8fd14b')).join('')
+ +o(82,128,11,'#5c3420')+f('M66 144h32l4 46H62z','#2f55c9')+line('M74 192l-8 40M90 192l10 40','#1c2550',10)+o(122,134,11,'#7a452a')+o(122,124,9,'#22120c')+f('M108 150h28l6 42h-40z','#ffe256')+line('M116 194l-8 38M130 194l10 38','#e8432e',10)+line('M98 152l12 16 4-14','#5c3420',6)),
+saf:P('#e8c24a',`<g transform="rotate(-6 100 130)">${f('M26 30h148v206H26z','#f6f1e2')+f('M38 44h124v16H38z','#2b2a28')+line('M38 74h56M38 84h56M38 94h50M106 74h56M106 84h50M106 94h56M38 208h56M38 218h48M106 208h56M106 218h50','#b5ae9c',4)+f('M38 108h124v88H38z','#fff')+line('M38 108h124v88H38z','#c9102f',4)}${`<circle cx="100" cy="152" r="32" fill="#2f7f86"/>`+o(100,152,25,'#fff')+line('M100 152v-16M100 152l-12 8','#2b2a28',5)+line('M62 174A44 44 0 0 1 64 126','#c9102f',5)+line('M52 132l12-8 6 12','#c9102f',5)}</g>`),
+obv:P('#4a1f4f',f('M60 0h60l70 260H10z','#7d3a78')+`<ellipse cx="100" cy="226" rx="84" ry="22" fill="#ffd9a0"/>`+line('M76 224V86','#22101f',6)+line('M58 228h36','#22101f',7)+f('M66 58q0-12 10-12t10 12v22q0 10-10 10t-10-10z','#d9dce6')+f('M64 70h24v6H64z','#22101f')+f('M112 152h48v10h-48z','#c9102f')+line('M118 162l-8 62M154 162l8 62M114 194h44','#6b3a22',6)+f('M126 128h16v24h-16z','#cfe6ee')+f('M126 138h16v14h-16z','#8fc4d6')),
+toy:P('#79c4f0',[[30,40],[70,24],[150,30],[178,70],[24,96]].map(([x,y])=>o(x,y,11,'#fff')+o(x+13,y+3,9,'#fff')+o(x-12,y+4,8,'#fff')).join('')+f('M0 206h200v54H0z','#b9743a')
+ +`<g transform="rotate(12 128 110)">${f('M108 168V92q0-28 20-46 20 18 20 46v76z','#fff')+f('M112 78q4-20 16-32 12 12 16 32z','#e0213c')+o(128,104,10,'#53b7e8')+f('M108 130l-16 40h16zM148 130l16 40h-16z','#e0213c')+f('M116 168h24l-12 26z','#ffb02e')}</g>`
+ +f('M20 164h120v72H20z','#e8432e')+f('M20 164h120v12H20z','#ffd84a')+o(80,206,16,'#53b7e8')+f('M14 156q40 12 88 0q-4 12-20 14H34q-16-2-20-14z','#7a4522')+f('M34 158q2-34 14-34 10 6 20 0 12 0 14 34-24 6-48 0z','#93552b')),
+nig:P('#2b2350',o(100,96,76,'#f4e7a1')+f('M0 212q60-24 100-10t100-8v66H0z','#120d28')+line('M16 214q-4-50 20-60M184 206q6-44-18-60M24 176l-14-14M178 172l12-12','#120d28',6)
+ +`<ellipse cx="66" cy="172" rx="34" ry="42" fill="#d9641c"/><ellipse cx="134" cy="172" rx="34" ry="42" fill="#d9641c"/><ellipse cx="100" cy="172" rx="38" ry="46" fill="#f58426"/>`+f('M66 158l24 10-20 8zM134 158l-24 10 20 8z','#2a1008')+f('M62 186q38 14 76 0-10 22-38 22t-38-22z','#2a1008')+f('M78 190h9v9h-9zM112 190h9v9h-9zM95 199h9v8h-9z','#f58426')
+ +f('M62 130q6-62 60-70q26 4 36 34q-16-12-26-6l8 42z','#c9102f')+f('M54 124h92q8 8 0 16H54q-8-8 0-16z','#fff')+o(158,98,11,'#fff')),
+fox:P('#f3b13c',o(150,46,24,'#fff0b8')+f('M0 120q50-30 100-10t100-14v164H0z','#c9702a')+f('M0 150q60-20 110-6t90-8v124H0z','#7a3f1c')+f('M20 128V60h14v66z','#5b2d14')+o(27,48,28,'#d9541f')+o(10,64,18,'#e8742c')+`<ellipse cx="104" cy="214" rx="66" ry="52" fill="#2b140a"/>`
+ +f('M60 140l14 34h60l14-34 6 54-50 46-50-46z','#e2601f')+f('M54 194l28-6 22 34 22-34 28 6-50 46z','#fff3df')+f('M66 154l8 20h12zM142 154l-8 20h-12z','#2b140a')+o(84,190,5,'#1a0b05')+o(124,190,5,'#1a0b05')+o(104,228,7,'#1a0b05')+o(172,232,13,'#c9102f')+line('M172 220q2-8 8-10','#3d6b2c',4)),
+cle:P('#bdbdbd',f('M0 0h200v50H0z','#2a2a2a')+[0,1,2,3,4].map(i=>f(`M${i*40} 50h20v24h-20z`,'#f2f2f2')+f(`M${i*40+20} 50h20v24h-20z`,'#6b6b6b')).join('')+f('M14 84h172v116H14z','#4a4a4a')+line('M14 98h172M14 112h172M14 126h172M14 140h172M14 154h172M14 168h172M14 182h172','#6a6a6a',4)
+ +line('M70 92l30-8 30 8','#111',2)+`<g transform="rotate(-5 100 120)">${f('M52 94h96v48H52z','#fff')}<text x="100" y="129" text-anchor="middle" font-family="Bowlby One,Impact,sans-serif" font-size="28" fill="#111">Open</text></g>`+f('M0 200h200v60H0z','#8a8a8a')+f('M124 172h22v50h-22z','#e8e8e8')+f('M130 160h10v12h-10z','#e8e8e8')+f('M124 186h22v18h-22z','#333')+f('M40 196h48v26H40z','#f2f2f2')+line('M48 204h32M48 212h24','#777',3)),
+fra:P('#e4e4e4',f('M0 0h50v200H0zM150 0h50v200h-50z','#b4b4b4')+f('M50 60h22v140H50zM132 40h18v160h-18z','#cbcbcb')+[0,1,2,3,4,5].map(i=>f(`M10 ${14+i*30}h10v16H10zM30 ${14+i*30}h10v16H30zM160 ${14+i*30}h10v16h-10zM180 ${14+i*30}h10v16h-10z`,'#8c8c8c')).join('')+f('M0 200h200v60H0z','#7a7a7a')+f('M20 212h20l-14 48H0zM64 212h20l-4 48H52zM108 212h20l14 48h-28zM152 212h20l32 48h-30z','#efefef')
+ +line('M100 84v32','#1b1b1b',19)+f('M86 110h28l22 32q-36 14-72 0z','#1b1b1b')+line('M80 140l-34 22-18-8M120 140l36 14 18-14','#1b1b1b',9)+line('M96 84L66 66 52 40M106 84l30-12 18-26','#f7f7f7',8)+o(102,58,12,'#f7f7f7')+f('M88 60q0-20 18-18 14 4 8 18-10-8-16-8-2 10-10 8z','#1b1b1b')),
+hea:P('#e2b77f',f('M0 0h200v260H0z','#d9a66a')+line('M0 40h200M0 200h200M50 0v40M150 0v40M100 200v60M30 200v60M170 200v60','#c48f54',3)+`<ellipse cx="100" cy="116" rx="86" ry="66" fill="#a9743f"/><ellipse cx="100" cy="112" rx="78" ry="58" fill="#2f9fb5"/>`+line('M44 96q20-10 36 0M120 140q18-8 34 0','#9be0e8',4)
+ +[[70,122,0],[130,96,180],[108,146,200]].map(([x,y,a])=>`<g transform="translate(${x} ${y}) rotate(${a})">${f('M-16 0q16-14 28 0q-12 14-28 0zM-14 0l-12-9v18z','#ff6a2b')+o(5,-2,1.8,'#fff')}</g>`).join('')
+ +[[56,0],[108,8]].map(([x,y])=>`<g transform="translate(${x} ${200+y})">${f('M0 6q0-22 18-22t18 22v22q0 16-18 16T0 28z','#f27a9b')+f('M7 4q0-12 11-12t11 12v8H7z','#6b2a3c')+f('M7 14h22v6H7z','#fff')+o(18,17,5,'#c9102f')}</g>`).join(''))});
+
+const G1=[
+['Race against time','race','One bad day, no brakes.',[
+ ['lola','Run Lola Run',1998,80,7.6,93,'tt0130827','Lola has 20 minutes to find 100,000 marks, and the film plays her sprint out three ways.','German'],
+ ['max','Mad Max',1979,88,6.8,89,'tt0079501','A highway cop hunts the biker gang that wrecked his life. Real cars, real crashes.'],
+ ['crank','Crank',2006,88,6.9,62,'tt0479884','A poisoned hitman dies if his heart slows down. Critics split; the pace never lets up.']]],
+['Comedy','comedy','High joke count, low commitment.',[
+ ['shadows','What We Do in the Shadows',2014,86,7.6,96,'tt3416742','Vampire flatmates in New Zealand argue about who does the dishes.'],
+ ['air','Airplane!',1980,88,7.7,97,'tt0080339','A nervous ex-pilot has to land the plane. Nearly every line is a gag.'],
+ ['grail','Monty Python and the Holy Grail',1975,91,8.2,92,'tt0071853','King Arthur rides out to the sound of coconuts and meets very rude Frenchmen.']]],
+['Thriller','thriller','One person, one phone, no way out.',[
+ ['locke','Locke',2013,85,7.1,91,'tt2692904','Tom Hardy drives through the night while his life comes apart over the car phone.'],
+ ['phone','Phone Booth',2002,81,7.1,72,'tt0183649','Colin Farrell answers a ringing payphone. The caller has a rifle on him.'],
+ ['guilty','The Guilty',2018,85,7.5,98,'tt6742252','An emergency dispatcher takes a call from a kidnapped woman. You never leave the room.','Danish']]],
+['Horror','horror','Over quickly. You may still leave a light on.',[
+ ['creep','Creep',2014,77,6.3,91,'tt2428170','A videographer takes a day job from a friendly stranger who gets stranger.'],
+ ['evil','The Evil Dead',1981,85,7.4,85,'tt0083907','Five friends, one cabin, and a book they should not have read from. Very gory.'],
+ ['quiet','A Quiet Place',2018,90,7.5,96,'tt6644200','A family survives by never making a sound. Watch it with the volume up.']]],
+['Romance','romance','Two people and not much time.',[
+ ['sunset','Before Sunset',2004,80,8.1,94,'tt0381681','Two people who met once walk through Paris nine years later. See Before Sunrise first.'],
+ ['once','Once',2007,86,7.8,97,'tt0907657','A Dublin busker and a Czech pianist write songs together over one week.'],
+ ['palm','Palm Springs',2020,90,7.4,94,'tt9484998','Two wedding guests are stuck living the same day over and over.']]],
+['Animated','animated','Three strange, beautiful worlds.',[
+ ['trip','The Triplets of Belleville',2003,80,7.7,94,'tt0286244','A grandmother crosses an ocean to rescue her kidnapped cyclist grandson. Almost wordless.'],
+ ['totoro','My Neighbor Totoro',1988,86,8.1,94,'tt0096283','Two sisters move to the country and find forest spirits next door. Good for all ages.','Japanese'],
+ ['flow','Flow',2024,85,7.9,97,'tt4772188','A cat and other animals share a boat through a flooded world. No dialogue at all.']]],
+['Classic','classic','Tight as a drum, before 1960.',[
+ ['rope','Rope',1948,80,7.9,93,'tt0040746','Hitchcock hosts a dinner party around a chest with a body inside.'],
+ ['noon','High Noon',1952,85,7.9,94,'tt0044706','A marshal has until noon to find help, and the town keeps saying no.'],
+ ['paths','Paths of Glory',1957,88,8.4,96,'tt0050825','Kubrick puts three soldiers on trial for refusing a hopeless attack.']]]];
+
+
+Object.assign(art,{
+per:P('#2448b8',f('M0 0h200v260H0z','#2448b8')+f('M100 20l62 40 14 70-30 86-46 24-46-24-30-86 14-70z','#bfe0f2')+f('M100 20l62 40 14 70-30 86-46 24z','#8fc0e6')
+ +f('M58 214q0-34 42-34t42 34l-42 26z','#e0315f')+f('M60 110q0-52 40-52t40 52v70H60z','#2a1420')+f('M74 112q0-28 26-28t26 28q0 44-26 48q-26-4-26-48z','#fbdccb')+f('M72 108q4-32 28-34 24 2 28 34-14-8-28-8t-28 8z','#2a1420')
+ +o(89,122,4,'#2a1420')+o(111,122,4,'#2a1420')+line('M93 143q7 4 14 0','#c9102f',3)+line('M100 20l-14 62 22 30-18 40 20 30-10 58M108 112l68 18M90 152l-66-22M86 82L38 60M110 182l36 34','#fff',3)),
+ene:P('#d6a92e',f('M0 170h200v90H0z','#a87a18')+f('M6 170V92h26v78zM40 170V66h22v104zM136 170V74h24v96zM168 170V100h26v70z','#b98a1d')
+ +line('M100 92C80 60 60 56 40 130M100 92C70 74 44 80 20 160M100 92c20-32 40-36 60 38M100 92c30-18 56-12 80 68M96 96C80 90 70 100 62 160M104 96c16-6 26 4 34 64','#2c2008',5)+`<ellipse cx="100" cy="82" rx="17" ry="21" fill="#2c2008"/>`+o(100,106,10,'#2c2008')
+ +o(72,190,16,'#5c430d')+f('M44 260q0-50 28-50t28 50z','#5c430d')+o(128,190,16,'#2c2008')+f('M100 260q0-50 28-50t28 50z','#2c2008')),
+coh:P('#0f3d45',line('M20 20L74 52','#eafcff',5)+line('M10 8L60 40','#7fd0d8',10)+o(80,56,9,'#eafcff')+[[150,30],[176,64],[120,20],[30,80]].map(([x,y])=>o(x,y,2,'#fff')).join('')
+ +[[-38,'#e8432e',84],[0,'#ffd257',112],[38,'#4aa3ff',140]].map(([d,c,y])=>`<g transform="translate(${d*1.3} ${y-84})">${f('M66 118l34-28 34 28v34H66z','#0a2a30')+f('M76 122h16v18H76zM108 122h16v18h-16z',c)}</g>`).join('')
+ +f('M0 214h200v46H0z','#0a2a30')+line('M46 236h16M100 236v-1M138 236h16','#0a2a30',1)+[[48,'#e8432e'],[100,'#ffd257'],[152,'#4aa3ff']].map(([x,c])=>f(`M${x-3} 220h6v30h-6z`,c)+o(x,219,5,'#fff')).join('')),
+cor:P('#33506e',o(140,60,36,'#dfe9ef')+f('M0 220q50-30 100-14t100-8v62H0z','#16263a')+line('M20 220C26 160 10 130 30 90M24 140L4 116M26 120L48 98','#16263a',7)+f('M100 74q-46 30-52 160h104q-6-130-52-160z','#c7dbe6')+f('M100 74q22 14 34 60l18 100h-30z','#9dbccd')
+ +o(100,94,23,'#7fb0c9')+f('M76 92q0-28 24-28t24 28q-8-14-24-14t-24 14z','#1f3a5c')+o(91,95,6,'#fff')+o(109,95,6,'#fff')+o(92,96,2.5,'#16263a')+o(110,96,2.5,'#16263a')+line('M94 107q6 3 12 0','#8e2347',2.5)+line('M82 136l14 26M118 136l-14 26','#7fb0c9',7)
+ +o(100,160,9,'#e0607e')+o(89,166,8,'#c93f63')+o(111,166,8,'#c93f63')+o(82,68,5,'#e9f2f6')+o(94,62,5,'#e9f2f6')+o(106,62,5,'#e9f2f6')+o(118,68,5,'#e9f2f6')),
+sig:P('#a8cbd6',f('M0 150q50-50 100-20t100-30v160H0z','#6d9a4a')+f('M0 190q80-30 200-6v76H0z','#4d7a35')+f('M22 120q2-18 20-18h108q20 0 24 22l6 60H22z','#f6efdc')+f('M22 152h156l2 16H22z','#c9702a')+f('M36 116h40v28H36zM130 116h26l4 28h-30z','#5b8794')+f('M88 114h30v70H88z','#e2d7ba')+o(112,150,2.5,'#444')
+ +o(66,188,14,'#222')+o(66,188,6,'#aaa')+line('M180 184h20','#444',5)+line('M150 246l-26-34','#7b4a26',5)+f('M112 204l14-10 12 14-16 10z','#9aa3a6')+f('M112 204l14-10 4 5-14 12z','#c9102f')+f('M40 232q12-8 26 0t28 0q-10 16-28 14t-26-14z','#c9102f')),
+sum:P('#ffc55c',o(100,96,54,'#fff0b0')+f('M0 140q60-30 110-12t90-14v146H0z','#e0803e')+f('M0 176q70-26 200-4v88H0z','#8a3d3a')+o(72,120,14,'#3c1428')+f('M56 118q0-20 18-18 14 2 12 18l4 30H54z','#3c1428')+f('M52 186q0-46 22-46t24 46z','#3c1428')+o(114,122,13,'#c9102f')+f('M100 120q2-18 16-18 16 2 14 22l6 24h-20z','#c9102f')+o(108,124,9,'#5a1f33')+f('M94 186q0-44 20-44t22 44z','#5a1f33')
+ +[[48,214],[112,226]].map(([x,y])=>`<g fill="none" stroke="#2a0e18" stroke-width="5"><circle cx="${x}" cy="${y}" r="19"/><circle cx="${x+52}" cy="${y}" r="19"/><path d="M${x} ${y}l16-22h24l12 22M${x+16} ${y-22}l10 22h26M${x+40} ${y-22}l-4-10h10"/></g>`).join(''))});
+
+const G2=[
+['Race against time','race','Get moving or get flattened.',[
+ ['grav','Gravity',2013,91,7.7,96,'tt1454468','Debris destroys their shuttle and two astronauts are left drifting with the air running out.'],
+ ['nob','Nobody',2021,92,7.4,83,'tt7888964','A mild suburban dad turns out to have a past, and the wrong people find out.'],
+ ['b13','District B13',2004,84,7.1,80,'tt0414852','A cop and a local hero have a day to stop a bomb, mostly by jumping off buildings.','French']]],
+['Comedy','comedy','Zombies, cubicles and boy bands.',[
+ ['zom','Zombieland',2009,88,7.5,89,'tt1156398','Four survivors cross a ruined America with strict rules and a craving for snack cakes.'],
+ ['off','Office Space',1999,89,7.8,82,'tt0151804','A programmer stops caring about work and gets promoted for it.'],
+ ['pop','Popstar: Never Stop Never Stopping',2016,87,6.7,79,'tt3960412','A fake documentary about a pop star whose second album is a disaster. The songs are great.']]],
+['Thriller','thriller','Ordinary people in very deep.',[
+ ['red','Red Eye',2005,85,6.4,80,'tt0421239','The charming man in the next plane seat needs her help with an assassination.'],
+ ['blu','Blue Ruin',2013,90,7.1,96,'tt2359024','A drifter goes home for revenge and is not very good at it. Tense and bloody.'],
+ ['kimi','Kimi',2022,89,6.3,92,'tt14128670','A tech worker who never goes outside hears a crime on a smart speaker recording.']]],
+['Psychological thriller','psychological','Do not trust what you see.',[
+ ['per','Perfect Blue',1997,81,8.0,85,'tt0156887','A pop singer turned actress is stalked and starts losing track of what is real. Animated, and very adult.','Japanese'],
+ ['ene','Enemy',2013,91,6.9,73,'tt2316411','Jake Gyllenhaal spots his exact double in a movie and goes looking for him.'],
+ ['coh','Coherence',2013,89,7.2,89,'tt2866360','A comet passes over a dinner party, and the house down the road looks very familiar.']]],
+['Horror','horror','Do not go in there.',[
+ ['blair','The Blair Witch Project',1999,81,6.5,86,'tt0185937','Three film students get lost in the woods. All that was found was their footage.'],
+ ['rec','[REC]',2007,78,7.4,90,'tt1038988','A TV reporter follows firefighters into an apartment block that is then sealed shut.','Spanish'],
+ ['hush','Hush',2016,82,6.6,92,'tt5022702','A deaf writer, alone in the woods, spots a masked man at her window.']]],
+['Romance','romance','Odd couples who work.',[
+ ['rye','Rye Lane',2023,82,7.2,98,'tt15893750','Two strangers, both freshly dumped, spend one bright day wandering South London.'],
+ ['saf','Safety Not Guaranteed',2012,86,6.9,91,'tt1862079','A magazine intern investigates a man who placed an ad for a time travel partner.'],
+ ['obv','Obvious Child',2014,84,6.7,90,'tt2910274','A stand-up comic faces an unplanned pregnancy after a one-night stand. Funny and frank.']]],
+['Dark romance','dark-romance','Love, with something wrong with it.',[
+ ['cor','Corpse Bride',2005,77,7.4,85,'tt0121164','A nervous groom practices his vows in the woods and accidentally marries a dead woman.'],
+ ['sig','Sightseers',2012,88,6.5,85,'tt2023690','A new couple take a caravan holiday and start killing people who annoy them.'],
+ ['sum','My Summer of Love',2004,86,6.7,90,'tt0382189','Two young women fall into an intense summer affair built on lies. An early Emily Blunt role.']]],
+['Animated','animated','Toys, bones and one smug fox.',[
+ ['toy','Toy Story',1995,81,8.3,100,'tt0114709','A cowboy doll loses his spot as favorite toy to a flashy space ranger.'],
+ ['nig','The Nightmare Before Christmas',1993,76,7.9,95,'tt0107688','The king of Halloween Town tries to take over Christmas. It goes badly.'],
+ ['fox','Fantastic Mr. Fox',2009,87,7.9,93,'tt0432283','A retired chicken thief plans one last job against three nasty farmers.']]],
+['Modern classic','modern','Small films that stuck around.',[
+ ['cle','Clerks',1994,92,7.7,90,'tt0109445','One long, foul-mouthed shift at a New Jersey convenience store, on his day off.'],
+ ['fra','Frances Ha',2012,86,7.4,92,'tt2347569','A dancer in New York keeps moving apartments while her life refuses to start.'],
+ ['hea','Children of Heaven',1997,89,8.2,85,'tt0118849','A boy loses his sister\'s shoes, so the two secretly share one pair.','Persian']]]];
+
+// YouTube trailer ids
+const yt={lola:'ZCYnsUdO6H0',max:'pnfAa9i9LYM',crank:'8rvYrVTnSWw',shadows:'IAZEWtyhpes',air:'07pPmCfKi3U',grail:'urRkGvhXc8w',locke:'TsBDYAYnQb0',phone:'gUqTCsjCsA8',guilty:'abaoKA6rn5k',creep:'a1FmJHhWm8A',evil:'NL6mioAlpJk',quiet:'WR7cc5t7tv8',sunset:'oI3UuneLcyU',once:'K4uFFNl6FQ4',palm:'CpBLtXduh_k',trip:'PZeWp1D8MlU',totoro:'92a7Hj0ijLs',flow:'ZgZccxuj2RY',rope:'8xkQoH8QbVs',noon:'g9CR_tib0CA',paths:'FESvZ0HG2p4',grav:'OiTiKOy59o4',nob:'wZti8QKBWPo',b13:'BJPy7e5hvSg',zom:'8m9EVP8X7N8',off:'3_fG_zLbBeU',pop:'Q9RoNzJrmDo',red:'GoXQZyNpeIk',blu:'hCXRTdzkDas',kimi:'_Gr2zXuEBL0',per:'Olsdzqe2y9Y',ene:'aVvgt3jIUsc',coh:'sEceDz1Rodc',blair:'MBZ-POVsrlI',rec:'KLizS5GFBQI',hush:'Q_P8WCbhC6s',rye:'SqcF_GI3mOA',saf:'73jSnAs7mq8',obv:'r2GN3wdfqbA',cor:'EcrreL7Z98M',sig:'RQLE6QWleCo',sum:'V1L45nP7FOo',toy:'v-PjgYDrg70',nig:'wr6N_hZyBCk',fox:'n2igjYFojUo',cle:'f8yqQkABBjY',fra:'YdxCnCvCngk',hea:'zFqPvFfkqC0'};
+const $=i=>document.getElementById(i),flat=g=>g.flatMap(g=>g[3].map(m=>[...m.slice(0,8),m[8]||'',g[0]]));
+const sets={new:{g:G2,all:flat(G2)},first:{g:G1,all:flat(G1)}};
+let batch='new',pick='grav',all;
+const build=()=>{
+const G=sets[batch].g;all=sets[batch].all;
+$('mins').min=Math.min(...all.map(a=>a[3]));
+if(!all.some(a=>a[0]===pick))pick=all[0][0];
+document.querySelectorAll('.sw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===batch));
+$('nav').innerHTML=G.map(g=>`<a href="#${g[1]}">${g[0]}</a>`).join('');
+$('main').innerHTML=G.map(([n,id,s,ms])=>`<section id="${id}"><div><h2>${n}</h2><p>${s}</p><div class="row">${ms.map(([k,t,y,r,i,rt,tt,w,l])=>
+ `<article data-r="${r}"><div class="art">${art[k]}<span class="tix">${r} min</span></div><div><h3>${t}</h3><p class="yr">${y}${l?', in '+l:''}</p><p class="why">${w}</p><dl class="sc"><div><dt>IMDb</dt><dd class="big">${i.toFixed(1)}</dd></div><div><dt>Rotten Tomatoes</dt><dd class="big">${rt}%</dd></div></dl><div class="act"><button class="tr" type="button" data-t="${k}" aria-label="Watch the ${t} trailer">Watch trailer</button><a href="https://www.imdb.com/title/${tt}/" aria-label="${t} on IMDb">IMDb</a></div></div></article>`).join('')}</div></div></section>`).join('');
+};
+$('seats').innerHTML=[...Array(15)].map((_,i)=>{const x=i*86-10,h=i%4!=2;return (h?`<circle cx="${x+36}" cy="${34+i%3*5}" r="20" fill="#33030e"/>`:'')+`<path d="M${x} 110V68q0-16 16-16h40q16 0 16 16v42z" fill="#4b0616"/>`}).join('');
+
+const show=()=>{
+ const m=all.find(a=>a[0]===pick),e=new Date(Date.now()+m[3]*6e4);
+ $('screen').innerHTML=`${art[m[0]]}<div><p style="margin:0 0 6px;font-weight:600">Tonight's pick: ${m[9].toLowerCase()}</p><h2>${m[1]}</h2><p>${m[7]}</p><p class="end">${m[3]} minutes. Start now, done by ${e.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}.</p><div class="act"><button class="tr" type="button" data-t="${m[0]}">Watch trailer</button><button id="again" type="button">Pick another</button></div></div>`;
+};
+const fit=()=>{
+ const v=+$('mins').value,n=all.filter(a=>a[3]<=v).length;
+ $('have').textContent=`${v} min: ${n} ${n===1?'film fits':'films fit'}`;
+ document.querySelectorAll('article').forEach(a=>a.classList.toggle('no',+a.dataset.r>v));
+};
+$('screen').addEventListener('click',e=>{
+ if(e.target.id!=='again')return;
+ const v=+$('mins').value,c=all.filter(a=>a[3]<=v&&a[0]!==pick);
+ if(c.length)pick=c[Math.floor(Math.random()*c.length)][0];
+ show();$('again').focus();
+});
+$('mins').addEventListener('input',()=>{fit();if(all.find(a=>a[0]===pick)[3]>+$('mins').value){pick=all.filter(a=>a[3]<=+$('mins').value)[0][0];show()}});
+document.querySelector('.sw').addEventListener('click',e=>{const b=e.target.dataset.b;if(!b||b===batch)return;batch=b;build();
+ const v=+$('mins').value,m=all.find(a=>a[0]===pick);if(m[3]>v)pick=all.find(a=>a[3]<=v)[0];show();fit()});
+// Pages hosted on claude.ai may not load YouTube's player, so there the popup links out instead.
+let inline=/^http/.test(location.protocol)&&!window.claude&&!/claude/.test(location.hostname),now='';
+const out=()=>{const m=find(now);$('vid').innerHTML=`<div class="out">${art[now]}<div><p>YouTube's player can't run inside this page, so the trailer opens in a new tab.</p><a href="https://www.youtube.com/watch?v=${yt[now]}" target="_blank" rel="noopener">Play on YouTube</a></div></div>`};
+const find=k=>[...sets.new.all,...sets.first.all].find(a=>a[0]===k);
+const play=k=>{now=k;$('tvt').textContent=find(k)[1]+' trailer';
+ if(inline)$('vid').innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yt[k]}?autoplay=1&rel=0" title="${find(k)[1]} trailer" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;else out();
+ $('tv').showModal()};
+document.addEventListener('securitypolicyviolation',e=>{if(/frame|child/.test(e.effectiveDirective)&&$('tv').open){inline=false;out()}});
+document.addEventListener('click',e=>{const b=e.target.closest('.tr');if(b)play(b.dataset.t)});
+$('shut').addEventListener('click',()=>$('tv').close());
+$('tv').addEventListener('click',e=>{if(e.target===$('tv'))$('tv').close()});
+$('tv').addEventListener('close',()=>{$('vid').innerHTML=''});
+const hot=window.claude?.hot,start=d=>{if(sets[d?.batch])batch=d.batch;if(d?.pick&&art[d.pick])pick=d.pick;build();if(d?.mins)$('mins').value=d.mins;show();fit();if(location.hash.length>1)$(location.hash.slice(1))?.scrollIntoView()};
+hot?.snapshot?.(()=>({batch,pick,mins:$('mins').value}));
+hot?.ready?hot.ready(start):start(hot?.data);
+setInterval(()=>{if(!$('tv').open&&!$('screen').contains(document.activeElement))show()},6e4);
+}
+</script></body></html>
